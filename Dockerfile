@@ -15,6 +15,6 @@ RUN apk upgrade --no-cache && \
     && update-ca-certificates
 
 # Verify Java installation during build
-RUN java -version && javac -version
+RUN java -version
 
 CMD ["/bin/bash"]
