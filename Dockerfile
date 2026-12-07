@@ -1,20 +1,35 @@
-# Stable Alpine Linux release
+
 FROM alpine:3.24
 
 LABEL org.opencontainers.image.authors="Netstack GmbH"
-LABEL org.opencontainers.image.description="Alpine Linux with OpenJRE 17, Bash and Git"
+LABEL org.opencontainers.image.description="Alpine Linux with OpenJDK 17 Runtime"
+LABEL org.opencontainers.image.source="https://github.com/NetstackDE/docker-alpine-java17-jre"
 
-# Install Java 17 JRE and utilities
+ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk
+ENV PATH="${JAVA_HOME}/bin:${PATH}"
+
+# Update OS packages and install Java runtime
 RUN apk upgrade --no-cache && \
     apk add --no-cache \
-    openjdk17-jre \
-    bash \
-    git \
-    openssh-client \
-    ca-certificates \
+      openjdk17-jre-headless \
+      ca-certificates \
+      tzdata \
+      bash \
     && update-ca-certificates
 
-# Verify Java installation during build
+# Create dedicated non-root runtime user
+RUN addgroup -S -g 10001 appgroup && \
+    adduser -S -D -H -u 10001 \
+      -G appgroup -h /app appuser && \
+    mkdir -p /app && \
+    chown -R appuser:appgroup /app
+
+WORKDIR /app
+
+# Verify Java runtime
 RUN java -version
 
-CMD ["/bin/bash"]
+# Run application without root privileges
+USER appuser
+
+CMD ["java", "-version"]
